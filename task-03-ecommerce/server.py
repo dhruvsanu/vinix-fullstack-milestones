@@ -13,7 +13,19 @@ CATALOG = [
  ("Everyday Canvas Tote","Everyday",34900,15,"A durable reusable carryall.",2),
  ("Studio Headphones","Tech",199900,12,"Over-ear comfort for focused listening.",3),
  ("Trail Steel Bottle","Everyday",59900,20,"Insulated stainless steel bottle, 750 ml.",4),
- ("Daily Notes Journal","Home",24900,30,"A simple ruled notebook for new ideas.",5)
+ ("Daily Notes Journal","Home",24900,30,"A simple ruled notebook for new ideas.",5),
+ ("Pocket Bluetooth Speaker","Tech",129900,16,"Compact speaker with clear sound for everyday listening.",6),
+ ("Type Mechanical Keyboard","Tech",249900,11,"Comfortable tactile keys and a clean desktop design.",7),
+ ("Transit Laptop Sleeve","Tech",89900,22,"Soft protective sleeve for 13–14 inch laptops.",8),
+ ("Charge Power Bank","Tech",99900,18,"Portable 10,000 mAh backup battery.",9),
+ ("Morning Ceramic Mug","Home",39900,24,"A smooth glazed mug for your morning brew.",10),
+ ("Quiet Wall Clock","Home",79900,14,"Simple analog clock with a minimal face.",11),
+ ("Amber Scented Candle","Home",54900,19,"A warm amber glass candle for cosy evenings.",12),
+ ("Little Green Succulent","Home",29900,20,"An easy-care plant in a small ceramic pot.",13),
+ ("Essential Leather Wallet","Everyday",69900,17,"Slim wallet with practical card compartments.",14),
+ ("Trail Daypack","Everyday",159900,13,"Lightweight bag for daily travel and weekend trips.",15),
+ ("Shade Sunglasses","Everyday",59900,21,"Classic black frames for sunny days.",16),
+ ("Field Cotton Cap","Everyday",44900,26,"Adjustable cotton cap for a casual fit.",17)
 ]
 def connect(path):
     db = sqlite3.connect(path,timeout=8)
@@ -37,8 +49,10 @@ def initialize(path):
             quantity INTEGER CHECK(quantity>0), unit_price INTEGER NOT NULL,
             PRIMARY KEY(order_id,product_id));
         """)
-        if not db.execute("SELECT 1 FROM products LIMIT 1").fetchone():
-            db.executemany("INSERT INTO products(name,category,price,stock,description,photo) VALUES(?,?,?,?,?,?)",CATALOG)
+        # Add new catalog products to an existing database without changing orders or stock.
+        existing = {r[0] for r in db.execute("SELECT photo FROM products")}
+        db.executemany("INSERT INTO products(name,category,price,stock,description,photo) VALUES(?,?,?,?,?,?)",
+                       [p for p in CATALOG if p[-1] not in existing])
 
 def products(db):
     return [dict(r) for r in db.execute("SELECT * FROM products ORDER BY id")]
@@ -118,7 +132,7 @@ def handler(path):
             return json.loads(self.rfile.read(size))
         def do_GET(self):
             route=urlsplit(self.path).path
-            assets={"/":("index.html","text/html; charset=utf-8"),"/style.css":("style.css","text/css"),"/app.js":("app.js","text/javascript"),"/products.webp":("products.webp","image/webp")}
+            assets={"/":("index.html","text/html; charset=utf-8"),"/style.css":("style.css","text/css"),"/app.js":("app.js","text/javascript"),"/products.webp":("products.webp","image/webp"),"/collection.webp":("collection.webp","image/webp")}
             if route in assets:
                 file,mime=assets[route]
                 if (ROOT/file).exists(): return self.response(200,(ROOT/file).read_bytes(),mime)

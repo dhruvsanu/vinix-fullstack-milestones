@@ -14,7 +14,7 @@ Visit http://127.0.0.1:8000. On Windows, use `py server.py` if needed. No npm in
 
 ## Features and demo
 
-1. Search the six seeded products, filter by category and sort by price.
+1. Browse 18 seeded products across three categories, search, filter by price, sort, view product details and save favourites in your browser.
 2. Add several items to your shopping bag. Change quantities, remove items and observe total changes. Cart state is saved in the browser.
 3. Continue to checkout using fictional details. The server validates input, recalculates prices from the database and commits an order and stock update atomically.
 4. Copy your random order reference or open Track order. Retrieve the order, cancel it and verify the stock is restored exactly once.
@@ -28,9 +28,10 @@ Product imagery is original generated photography. No third-party brand or priva
 |---|---|
 | index.html | Semantic storefront and dialogs |
 | style.css | Responsive layouts, product grid and visual styles |
-| app.js | Search, filtering, cart, asynchronous checkout and tracking |
+| app.js | Search, filtering, saved products, cart, asynchronous checkout and tracking |
 | server.py | Python HTTP API, validation, transactional checkout and SQLite |
 | products.webp | Six-tile product photography sprite |
+| collection.webp | Twelve additional product images |
 | test_server.py | Automated HTTP and database integration tests |
 
 ### Data design
@@ -50,7 +51,7 @@ Products store integer prices in paise and available stock. Orders have a random
 python -m unittest -v
 ```
 
-Tests cover asset routes, persistent orders, server-calculated prices, input validation, transaction rollback, duplicate cart items, concurrency and one-time cancellation. Tests use temporary SQLite files rather than real records.
+Catalog seeding adds missing products to existing databases without resetting inventory or orders. Tests cover asset routes, persistent orders, server-calculated prices, input validation, transaction rollback, duplicate cart items, concurrency and one-time cancellation. Tests use temporary SQLite files rather than real records.
 
 ## Scope
 

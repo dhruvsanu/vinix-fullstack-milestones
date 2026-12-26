@@ -31,11 +31,11 @@ class MarketTests(unittest.TestCase):
     def stock(self,pid):
         with closing(server.connect(self.db)) as c: return c.execute("SELECT stock FROM products WHERE id=?",(pid,)).fetchone()[0]
     def test_assets_and_catalog(self):
-        for path in ("/","/style.css","/app.js","/products.webp"):
+        for path in ("/","/style.css","/app.js","/products.webp","/collection.webp"):
             self.assertEqual(self.req(path)[0],200)
         for path in ("/market.sqlite3","/server.py","/api/orders"):
             self.assertEqual(self.req(path)[0],404)
-        rows=json.loads(self.req("/api/products")[1]);self.assertEqual(len(rows),6)
+        rows=json.loads(self.req("/api/products")[1]);self.assertEqual(len(rows),18)
     def test_checkout_persistence_and_server_price(self):
         code,body=self.req("/api/orders",self.buy([{"id":1,"quantity":2},{"id":2,"quantity":1}],total=1))
         self.assertEqual(code,201)
@@ -45,6 +45,18 @@ class MarketTests(unittest.TestCase):
         order=json.loads(self.req("/api/orders/lookup",dict(id=o["id"]))[1])
         self.assertEqual(len(order["items"]),2);self.assertEqual(order["status"],"Placed")
         self.assertNotIn("email",order);self.assertNotIn("address",order)
+    def test_catalog_upgrade_preserves_existing_inventory(self):
+        code,body=self.req("/api/orders",self.buy())
+        self.assertEqual(code,201)
+        # A database created by the original six-product version.
+        with closing(server.connect(self.db)) as c, c:
+            c.execute("DELETE FROM products WHERE photo>=6")
+        server.initialize(self.db)
+        server.initialize(self.db)
+        self.assertEqual(len(json.loads(self.req("/api/products")[1])),18)
+        self.assertEqual(self.stock(1),16)
+        self.assertEqual(self.req("/api/orders/lookup",{"id":json.loads(body)["id"]})[0],200)
+
     def test_cancel_restock_once(self):
         code,body=self.req("/api/orders",self.buy())
         self.assertEqual(code,201)
