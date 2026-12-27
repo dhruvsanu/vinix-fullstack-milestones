@@ -1,6 +1,11 @@
-# vinix-fullstack-milestones
-Nine independently runnable full-stack internship milestone demos with SQLite, Python and responsive JavaScript. Synthetic data only.
+# VINIX Full Stack Development Milestones
 
-## Milestone 03 — E-Commerce Website
+Independent full-stack internship learning demos with Python, SQLite and responsive HTML/CSS/JavaScript. Synthetic data only.
 
-[Market Lane](task-03-ecommerce/) is a local shopping demo with a responsive storefront, cart, validated checkout, SQLite order and inventory records, order tracking, and integration tests. Start it with `cd task-03-ecommerce` and `python server.py`.
+## Task 03 — E-Commerce Website
+[Market Lane](task-03-ecommerce/) — 18 products, wishlist, checkout, inventory and order tracking.
+
+## Task 04 — Student Management System
+[CampusDesk](task-04-student-management/) — student CRUD, attendance, marks, dashboard analytics and CSV reporting.
+
+Each folder includes setup instructions and automated tests. Run `python server.py` from the relevant folder, then open http://127.0.0.1:8000.
